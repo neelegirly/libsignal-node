@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.0.36
+
+### Security and compatibility
+
+- Reject empty, noninteger and out-of-range MAC truncation lengths; zero-length tags can no longer be accepted by the public `crypto.verifyMAC` helper.
+- Verify equal-length tags with Node `crypto.timingSafeEqual` instead of ordinary `Buffer.equals`. Existing `Bad MAC` / `Bad MAC length` errors are preserved for valid Buffer inputs.
+- Signal uses its existing 8-byte tags. Key derivation, ratchet, session serialization and wire format remain unchanged; fixed end-to-end known-answer vectors are retained.
+- Remove the discontinued downloader from the ecosystem documentation. Application download requests belong to `https://api.onimai.eu` with API-key authentication; this crypto library performs no downloads.
+- Baileys GHSA-qvv5-jq5g-4cgg is a protocol-message validation issue, not a Signal primitive fix; it must be handled in the Baileys layer. No cryptographic backend replacement is made.
+
+
 ## v1.0.35
 
 ### ⏱️ Event loop: yield while trying many sessions

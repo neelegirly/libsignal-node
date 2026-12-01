@@ -18,7 +18,7 @@ Crypto foundation for the Neelegirly WhatsApp stack.
         ↓
 App (PM2 managed)
         ↓
-@neelegirly/downloader (optional utility)
+https://api.onimai.eu (application downloads, API-key authentication)
 ```
 
 ## Official Package Role
@@ -117,3 +117,13 @@ Damit bleibt der Aufbau im gesamten Neelegirly-Stack klar und release-sicher.
 - ProtocolAddress-Typen, Curve-Definitionen und Public-Key-Helfer sauber beschrieben
 - Stack-Versionen auf `1.0.31 / 2.2.22 / 1.8.6` angehoben
 - weiterhin fokussiert auf den stabilen Crypto-Einsatz ohne Bot-Wrapper-Ballast
+
+
+## Verified security update (1.0.36 candidate)
+
+- MAC verification rejects empty, fractional and out-of-range authentication-tag lengths and uses Node `crypto.timingSafeEqual`. Signal continues to use its existing 8-byte tags.
+- Key derivation, ratchet, session serialization and wire format remain unchanged. The fixed end-to-end known-answer vectors and stored-session restoration tests pass.
+- Application downloads belong to `https://api.onimai.eu` with API-key authentication; this crypto library performs no downloads. API keys must stay in protected application configuration.
+- Baileys GHSA-qvv5-jq5g-4cgg is a protocol-message validation issue and must be fixed in the Baileys layer. This release does not replace the cryptographic backend.
+
+The full local suite executes 49 tests with no failures or skips. This is package-level evidence, not proof of npm publication or production WhatsApp-session compatibility.

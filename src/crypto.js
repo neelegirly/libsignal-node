@@ -79,11 +79,15 @@ function deriveSecrets(input, salt, info, chunks) {
 }
 
 function verifyMAC(data, key, mac, length) {
+    // Empty or malformed truncation lengths must never authenticate a message.
+    if (!Number.isInteger(length) || length < 1 || length > 32) {
+        throw new Error("Bad MAC length");
+    }
     const calculatedMac = calculateMAC(key, data).slice(0, length);
     if (mac.length !== length || calculatedMac.length !== length) {
         throw new Error("Bad MAC length");
     }
-    if (!mac.equals(calculatedMac)) {
+    if (!nodeCrypto.timingSafeEqual(mac, calculatedMac)) {
         throw new Error("Bad MAC");
     }
 }
