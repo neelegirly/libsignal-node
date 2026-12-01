@@ -64,7 +64,7 @@ This release clarifies the ecosystem structure and removes workspace/core confus
 [![wa-api](https://img.shields.io/badge/wa--api-1.8.6-f4a261?style=for-the-badge)](https://www.npmjs.com/package/@neelegirly/wa-api)
 
 <p align="center">
-	<img src="https://files.catbox.moe/z90ndt.jpeg" width="420" alt="Neelegirly libsignal hero" />
+	<img src="https://raw.githubusercontent.com/neelegirly/libsignal-node/df8a65de6ebfd569df28d511408877ba13c1b07f/assets/neelegirly.jpg" width="420" alt="Neelegirly libsignal hero" />
 </p>
 
 **🗝️ Release-Stack:** `@neelegirly/libsignal 1.0.31` · `@neelegirly/baileys 2.2.22` · `@neelegirly/wa-api 1.8.6`
