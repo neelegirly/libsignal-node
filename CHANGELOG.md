@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.0.36
+
+### 🖼️ README only
+
+- New header picture (metadata stripped, stored in the repository under `docs/bilder/`, not part of the npm package),
+  German description with a "Neu in 1.0.35" overview, live npm badges for baileys/wa-api, stack overview.
+- No code changes.
+
 ## v1.0.35
 
 ### ⏱️ Event loop: yield while trying many sessions
