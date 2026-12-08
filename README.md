@@ -15,7 +15,7 @@
   <img src="https://raw.githubusercontent.com/neelegirly/libsignal-node/main/docs/bilder/neele.jpg" width="320" alt="Neele · @neelegirly/libsignal" />
 </p>
 
-<p align="center"><sub>gepflegt von <strong>Neele Girl</strong> · Stack <strong>libsignal 1.0.36 · baileys 2.4.x · wa-api 1.9.x</strong></sub></p>
+<p align="center"><sub>gepflegt von <strong>Neele Girl</strong> · Stack <strong>libsignal 1.0.37 · baileys 2.5.x · wa-api 1.10.x</strong></sub></p>
 
 [**Neu**](#-neu-in-1035) · [**Installation**](#-installation) · [**Beispiel**](#-beispiel) · [**Im Stack**](#-rolle-im-stack) · [**Release Notes**](#-release-notes)
 
@@ -84,6 +84,7 @@ deine App               (PM2 startet nur die App — Sessions verwaltet wa-api)
 
 ## 📝 Release Notes
 
+- **`1.0.37`** — 🛡️ Sicherheit: MAC-Länge geprüft und Vergleich in konstanter Zeit, Sitzungen zeigen beim Loggen keine Schlüssel (Upstream libsignal 6.0.1).
 - **`1.0.36`** — 🖼️ Nur Beschreibung: neues Bild, „Neu“-Übersicht, aktuelle Badges. Kein Code geändert.
 - **`1.0.35`** — ⏱️ Event-Loop-Pause beim Durchprobieren vieler Sessions (siehe oben).
 - **`1.0.34`** — 📦 `protobufjs` `^7.6.5` statt fest `7.5.0`, reproduzierbare Tests mit Lockfile.

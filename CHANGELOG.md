@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.0.37
+
+### 🛡️ Security (upstream WhiskeySockets libsignal 6.0.1 + own review)
+
+- **MAC check:** `verifyMAC` rejects empty or malformed truncation lengths (`Bad MAC length` for anything but an
+  integer 1–32) and compares tags with `crypto.timingSafeEqual` instead of `Buffer.equals`.
+- **No session keys in logs (GHSA-26m9-5cgg-jg63):** `SessionEntry` now implements `util.inspect.custom`, so
+  `console.log`/`util.inspect` of a session only shows `<SessionEntry [baseKey=…]>`. The lifecycle logs that printed
+  whole entries upstream were already disabled in this package; this closes every other path.
+- New tests: `test/mac-security.test.js`, `test/session-record-logging.test.js`.
+- No change to the public API, key derivation or the stored session format.
+
 ## v1.0.36
 
 ### 🖼️ README only

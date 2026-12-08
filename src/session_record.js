@@ -28,6 +28,12 @@ class SessionEntry {
         return this.toString();
     }
 
+    // Node ruft eine einfache inspect()-Methode nicht mehr auf — ohne dies geben console.log und util.inspect
+    // jeden Schlüssel der Sitzung aus (Upstream libsignal 6.0.1, GHSA-26m9-5cgg-jg63)
+    [Symbol.for('nodejs.util.inspect.custom')]() {
+        return this.toString();
+    }
+
     addChain(key, value) {
         assertBuffer(key);
         const id = key.toString('base64');
