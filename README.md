@@ -9,13 +9,13 @@
 [![baileys](https://img.shields.io/npm/v/%40neelegirly%2Fbaileys?style=for-the-badge&color=ff69b4&label=baileys)](https://www.npmjs.com/package/@neelegirly/baileys)
 [![wa-api](https://img.shields.io/npm/v/%40neelegirly%2Fwa-api?style=for-the-badge&color=c77dff&label=wa-api)](https://www.npmjs.com/package/@neelegirly/wa-api)
 [![Node](https://img.shields.io/badge/Node-22%20%C2%B7%2024%20getestet-4caf50?style=for-the-badge&logo=node.js)](https://nodejs.org)
-[![Lizenz](https://img.shields.io/badge/Lizenz-MIT-9b59b6?style=for-the-badge)](LICENSE)
+[![Lizenz](https://img.shields.io/badge/Lizenz-GPL--3.0-9b59b6?style=for-the-badge)](LICENSE)
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/neelegirly/libsignal-node/main/docs/bilder/neele.jpg" width="320" alt="Neele · @neelegirly/libsignal" />
 </p>
 
-<p align="center"><sub>gepflegt von <strong>Neele Girl</strong> · Stack <strong>libsignal 1.0.37 · baileys 2.5.x · wa-api 1.10.x</strong></sub></p>
+<p align="center"><sub>gepflegt von <strong>Neele Girl</strong> · Grundlage für <strong>@neelegirly/baileys</strong> und <strong>@neelegirly/wa-api</strong></sub></p>
 
 [**Neu**](#-neu-in-1035) · [**Installation**](#-installation) · [**Beispiel**](#-beispiel) · [**Im Stack**](#-rolle-im-stack) · [**Release Notes**](#-release-notes)
 
@@ -84,6 +84,7 @@ deine App               (PM2 startet nur die App — Sessions verwaltet wa-api)
 
 ## 📝 Release Notes
 
+- **`1.0.38`** — ⚖️ Lizenzangabe berichtigt: GPL-3.0 wie das Original (vorher fälschlich MIT). Kein Code geändert.
 - **`1.0.37`** — 🛡️ Sicherheit: MAC-Länge geprüft und Vergleich in konstanter Zeit, Sitzungen zeigen beim Loggen keine Schlüssel (Upstream libsignal 6.0.1).
 - **`1.0.36`** — 🖼️ Nur Beschreibung: neues Bild, „Neu“-Übersicht, aktuelle Badges. Kein Code geändert.
 - **`1.0.35`** — ⏱️ Event-Loop-Pause beim Durchprobieren vieler Sessions (siehe oben).
@@ -92,8 +93,14 @@ deine App               (PM2 startet nur die App — Sessions verwaltet wa-api)
 
 Alle Details: [CHANGELOG.md](CHANGELOG.md)
 
+## ⚖️ Lizenz & Herkunft
+
+**GPL-3.0**, siehe [LICENSE](LICENSE) und [NOTICE](NOTICE). Dieses Paket ist eine geänderte Fassung von
+[libsignal-node](https://github.com/WhiskeySockets/libsignal-node) (Open Whisper Systems 2015–2016, Forsta Inc 2017–2018).
+Bis `1.0.37` stand hier fälschlich MIT. Wer das Paket oder ein Programm damit weitergibt, muss die GPL-3.0 beachten.
+
 ---
 
 <div align="center">
-<sub>Made with 🎀 by Neelegirly · basiert auf <a href="https://github.com/WhiskeySockets/libsignal-node">libsignal-node</a> (MIT) · nicht offiziell mit Signal, WhatsApp oder Meta verbunden</sub>
+<sub>Made with 🎀 by Neelegirly · basiert auf <a href="https://github.com/WhiskeySockets/libsignal-node">libsignal-node</a> (GPL-3.0) · nicht offiziell mit Signal, WhatsApp oder Meta verbunden</sub>
 </div>

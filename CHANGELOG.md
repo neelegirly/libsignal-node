@@ -1,6 +1,15 @@
 # Changelog
 
-## v1.0.37
+## v1.0.38 (2026-12-15)
+
+### ⚖️ Licence correction (no code changes)
+
+- This package is a modified version of `libsignal-node`, which is licensed under **GPL-3.0**. Up to 1.0.37 it was
+  incorrectly labelled **MIT** and did not carry the original copyright notices. `package.json`, `LICENSE` and `README.md` now state
+  GPL-3.0; the new `NOTICE` names Open Whisper Systems, Forsta Inc and the modifications.
+- The runtime code is byte-identical to 1.0.37. Sessions, API and dependencies are unchanged.
+
+## v1.0.37 (2026-12-08)
 
 ### 🛡️ Security (upstream WhiskeySockets libsignal 6.0.1 + own review)
 
@@ -12,7 +21,7 @@
 - New tests: `test/mac-security.test.js`, `test/session-record-logging.test.js`.
 - No change to the public API, key derivation or the stored session format.
 
-## v1.0.36
+## v1.0.36 (2026-12-04)
 
 ### 🖼️ README only
 
@@ -20,7 +29,7 @@
   German description with a "Neu in 1.0.35" overview, live npm badges for baileys/wa-api, stack overview.
 - No code changes.
 
-## v1.0.35
+## v1.0.35 (2026-11-22)
 
 ### ⏱️ Event loop: yield while trying many sessions
 
@@ -62,7 +71,7 @@ it back to 40 in one synchronous step (about 0.9 s at 2000 sessions).
   attempts, a backwards clock jump, and `No sessions available`.
 - All existing tests (including the known-answer test and fixed test vectors) are unchanged.
 
-## v1.0.34
+## v1.0.34 (2026-11-22)
 
 ### 📦 Dependencies
 
@@ -94,7 +103,7 @@ it back to 40 in one synchronous step (about 0.9 s at 2000 sessions).
   and a failed decrypt attempt can modify another session in the same record (pinned by a
   test in `test/session.test.js`).
 
-## v1.0.33
+## v1.0.33 (2026-06-21)
 
 ### 🔐 Decrypt diagnostics (additive, behind a flag)
 
@@ -107,7 +116,7 @@ it back to 40 in one synchronous step (about 0.9 s at 2000 sessions).
 - Helps distinguish benign session mismatch / duplicate delivery (already decrypted)
   from a genuine single-session corruption case.
 
-## v1.0.32-ecosystem-clean
+## v1.0.32-ecosystem-clean (2026-05-19)
 
 ### 💖 Neelegirly Ecosystem Clean Stability Update
 

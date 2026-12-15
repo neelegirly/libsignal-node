@@ -1,6 +1,6 @@
 {
   "name": "@neelegirly/libsignal",
-  "version": "1.0.37",
+  "version": "1.0.38",
   "description": "Signal protocol crypto dependency for @neelegirly/baileys on Node.js",
   "repository": {
     "type": "git",
@@ -19,7 +19,7 @@
     "neelegirly",
     "baileys"
   ],
-  "license": "MIT",
+  "license": "GPL-3.0",
   "scripts": {
     "build": "pbjs -t static-module -w commonjs -o ./src/WhisperTextProtocol.js ./protos/WhisperTextProtocol.proto",
     "test": "node --check index.js && node --check src/curve.js && node --check src/session_builder.js && node --check src/session_cipher.js && node -e \"const s=require('./'); if(typeof s.ProtocolAddress !== 'function' || typeof s.curve.getPublicFromPrivateKey !== 'function') process.exit(1)\" && node --test test/*.test.js"
@@ -34,7 +34,9 @@
     "protos/**/*",
     "src/**/*",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "NOTICE",
+    "CHANGELOG.md"
   ],
   "devDependencies": {
     "eslint": "6.0.1",

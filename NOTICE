@@ -1,0 +1,10 @@
+@neelegirly/libsignal is a modified version of libsignal-node
+https://github.com/WhiskeySockets/libsignal-node (originally ForstaLabs/libsignal-node)
+
+Copyright 2015-2016 Open Whisper Systems
+Copyright 2017-2018 Forsta Inc
+Modifications Copyright 2025-2026 Neele (changes and dates: CHANGELOG.md)
+
+Licensed under the GNU General Public License v3.0, see LICENSE.
+All versions up to 1.0.37, including those published as @neelegirl/libsignal and @neelify/libsignal,
+were incorrectly labelled MIT; this did not reflect the licence of the original work.
