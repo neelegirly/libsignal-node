@@ -1,8 +1,16 @@
 // vim: ts=4:sw=4
 
 const BaseKeyType = require('./base_key_type');
+const ChainType = require('./chain_type');
 
 const CLOSED_SESSIONS_MAX = 40;
+// Receiving chains kept per session, newest first. Every change of direction
+// adds one; they were never removed, so a busy chat grew without limit.
+// Used up = closed and without open message keys: nothing can be decrypted
+// with it any more, the newest ones stay only to recognise repeated messages.
+const USED_CHAINS_MAX = 20;
+// Closed chains that still hold keys of messages that never arrived.
+const CLOSED_CHAINS_MAX = 100;
 const SESSION_RECORD_VERSION = 'v1';
 
 function assertBuffer(value) {
@@ -55,6 +63,48 @@ class SessionEntry {
             throw new ReferenceError("Not Found");
         }
         delete this._chains[id];
+    }
+
+    removeOldChains() {
+        let used = 0;
+        let closed = 0;
+        // Chains are stored in the order in which they were created.
+        for (const id of Object.keys(this._chains).reverse()) {
+            const chain = this._chains[id];
+            if (chain.chainType !== ChainType.RECEIVING || chain.chainKey.key) {
+                continue; // still in use
+            }
+            const isUsedUp = !Object.keys(chain.messageKeys).length;
+            if (++closed > CLOSED_CHAINS_MAX || (isUsedUp && ++used > USED_CHAINS_MAX)) {
+                delete this._chains[id];
+            }
+        }
+    }
+
+    // Everything that decrypting changes. Buffers are replaced there, never
+    // written to, so they need no copy of their own.
+    snapshot() {
+        const chains = {};
+        for (const [id, chain] of Object.entries(this._chains)) {
+            chains[id] = {
+                ...chain,
+                chainKey: { ...chain.chainKey },
+                messageKeys: { ...chain.messageKeys }
+            };
+        }
+        return {
+            currentRatchet: { ...this.currentRatchet },
+            pendingPreKey: this.pendingPreKey,
+            _chains: chains
+        };
+    }
+
+    restore(snapshot) {
+        this.currentRatchet = snapshot.currentRatchet;
+        this._chains = snapshot._chains;
+        if (snapshot.pendingPreKey) {
+            this.pendingPreKey = snapshot.pendingPreKey;
+        }
     }
 
     *chains() {
@@ -309,6 +359,12 @@ class SessionRecord {
             } else {
                 throw new Error('Corrupt sessions object');
             }
+        }
+    }
+
+    removeOldChains() {
+        for (const session of Object.values(this.sessions)) {
+            session.removeOldChains();
         }
     }
 

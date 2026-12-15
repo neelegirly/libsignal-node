@@ -136,3 +136,46 @@ test('ProtocolAddress: Kodierung und Vergleich', () => {
     assert.throws(() => new libsignal.ProtocolAddress('a.b', 1), TypeError);
     assert.throws(() => new libsignal.ProtocolAddress('a', '1'), TypeError);
 });
+
+test('schnelle Signaturprüfung entscheidet immer wie curve25519-js', () => {
+    const { randomBytes } = require('crypto');
+    const L = (1n << 252n) + 27742317777372353535851937790883648493n;
+    const fromLE = (b) => BigInt('0x' + Buffer.from(b).reverse().toString('hex'));
+    const toLE = (n) => Buffer.from(n.toString(16).padStart(64, '0'), 'hex').reverse();
+    const js = (pub, msg, sig) => curveJs.verify(new Uint8Array(pub), new Uint8Array(msg), new Uint8Array(sig));
+    const seen = { true: 0, false: 0 };
+    const check = (pub, msg, sig) => {
+        const before = Buffer.from(sig);
+        const result = curve.verifySignature(Buffer.concat([Buffer.from([5]), pub]), msg, sig);
+        assert.equal(result, js(pub, msg, sig), `${pub.toString('hex')} ${sig.toString('hex')}`);
+        assert.deepEqual(sig, before, 'Eingabe bleibt unverändert');
+        seen[result]++;
+        return result;
+    };
+    for (let i = 0; i < 40; i++) {
+        const pair = curve.generateKeyPair();
+        const pub = pair.pubKey.subarray(1);
+        const msg = randomBytes(i * 7);
+        const sig = i % 2 ? curve.calculateSignature(pair.privKey, msg) : Buffer.from(curveJs.sign(pair.privKey, msg, randomBytes(64)));
+        assert.equal(check(pub, msg, sig), true);
+        const broken = Buffer.from(sig);
+        broken[(i * 13) % 64] ^= 1 << (i % 8);
+        check(pub, msg, broken);
+        check(pub, randomBytes(8), sig);
+        // gleiche Signatur mit s + L: beide Prüfer müssen sich einig bleiben
+        const s = Buffer.from(sig.subarray(32));
+        const signBit = s[31] & 128;
+        s[31] &= 127;
+        const shifted = toLE(fromLE(s) + L);
+        shifted[31] |= signBit;
+        check(pub, msg, Buffer.concat([sig.subarray(0, 32), shifted]));
+    }
+    // Sonderfälle: u = 0, 1, p - 1 (Nenner 0), nicht reduzierte Werte, gesetztes oberstes Bit
+    const p = (1n << 255n) - 19n;
+    for (const u of [0n, 1n, p - 1n, p, p + 1n, (1n << 255n) - 1n, (1n << 256n) - 1n]) {
+        for (const sig of [Buffer.alloc(64), Buffer.concat([Buffer.from([1]), Buffer.alloc(63)]), randomBytes(64)]) {
+            check(toLE(u), Buffer.from('x'), sig);
+        }
+    }
+    assert.ok(seen.true >= 40 && seen.false >= 80, JSON.stringify(seen));
+});

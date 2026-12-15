@@ -119,6 +119,64 @@ exports.calculateAgreement = function(pubKey, privKey) {
     }
 };
 
+// ── Fast signature check ────────────────────────────────────────────────────
+// XEdDSA signatures are Ed25519 signatures over the key y = (u - 1) / (u + 1);
+// the sign bit of that key travels in the top bit of the signature. Node's
+// built-in Ed25519 therefore checks them without any extra dependency.
+// Only a positive result is used: whatever it rejects is decided by
+// curve25519-js as before, so every result stays exactly the same.
+const ED25519_PUBLIC_KEY_DER_PREFIX = Buffer.from([
+    48, 42, 48, 5, 6, 3, 43, 101, 112, 3, 33, 0
+]);
+const FIELD_PRIME = (1n << 255n) - 19n;
+const ED25519_KEY_CACHE_MAX = 2000;
+const ed25519KeyCache = new Map(); // public keys only
+
+function invertFieldElement(value) {
+    let result = 1n;
+    for (let exponent = FIELD_PRIME - 2n; exponent; exponent >>= 1n) {
+        if (exponent & 1n) {
+            result = result * value % FIELD_PRIME;
+        }
+        value = value * value % FIELD_PRIME;
+    }
+    return result;
+}
+
+function ed25519PublicKey(pubKey, signBit) {
+    const id = pubKey.toString('base64') + signBit;
+    let key = ed25519KeyCache.get(id);
+    if (!key) {
+        const littleEndian = Buffer.from(pubKey);
+        littleEndian[31] &= 127;
+        const u = BigInt('0x' + littleEndian.reverse().toString('hex')) % FIELD_PRIME;
+        const y = (u + FIELD_PRIME - 1n) * invertFieldElement((u + 1n) % FIELD_PRIME) % FIELD_PRIME;
+        const encoded = Buffer.from(y.toString(16).padStart(64, '0'), 'hex').reverse();
+        encoded[31] |= signBit;
+        key = nodeCrypto.createPublicKey({
+            key: Buffer.concat([ED25519_PUBLIC_KEY_DER_PREFIX, encoded]),
+            format: 'der',
+            type: 'spki'
+        });
+        if (ed25519KeyCache.size >= ED25519_KEY_CACHE_MAX) {
+            ed25519KeyCache.delete(ed25519KeyCache.keys().next().value);
+        }
+        ed25519KeyCache.set(id, key);
+    }
+    return key;
+}
+
+function isValidEd25519(pubKey, msg, sig) {
+    try {
+        const signature = Buffer.from(sig);
+        const signBit = signature[63] & 128;
+        signature[63] &= 127;
+        return nodeCrypto.verify(null, msg, ed25519PublicKey(pubKey, signBit), signature);
+    } catch(e) {
+        return false;
+    }
+}
+
 exports.calculateSignature = function(privKey, message) {
     validatePrivKey(privKey);
     if (!message) {
@@ -138,5 +196,5 @@ exports.verifySignature = function(pubKey, msg, sig, isInit) {
     if (!sig || sig.byteLength != 64) {
         throw new Error("Invalid signature");
     }
-    return isInit ? true : curveJs.verify(pubKey, msg, sig);
+    return isInit ? true : isValidEd25519(pubKey, msg, sig) || curveJs.verify(pubKey, msg, sig);
 };

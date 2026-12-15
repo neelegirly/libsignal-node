@@ -1,5 +1,27 @@
 # Changelog
 
+## v1.0.39 (2026-12-15)
+
+Stored sessions keep their format: records written by 1.0.37/1.0.38 continue to work, and 1.0.37/1.0.38 can read what
+this version writes.
+
+### 🐛 Fixed
+
+- **A late message no longer damages the open session.** `decryptWithSessions` tries every session of a record. A session that
+  does not match had already taken a ratchet step with the foreign key when the MAC check failed. If another session then
+  matched, the whole record was stored, including the damaged one, and the next reply could not be decrypted by the other side.
+  Failed attempts are now undone. (Same behaviour in libsignal-node 6.0.0.)
+- **Sessions no longer grow without limit.** Every change of direction adds a receiving chain, and none was ever removed: about
+  636 KiB and 44 ms per message pair after 6000 changes. On storing, used-up chains beyond the newest 20 are removed, and closed
+  chains that still hold keys of missing messages beyond the newest 100. Late messages inside that range stay readable.
+
+### ⚡ Faster
+
+- **Signature check with Node's built-in Ed25519:** about 0.1 ms instead of 11–15 ms per incoming group message. Only a
+  positive result is taken from it; whatever it rejects is decided by `curve25519-js` as before, so results are identical
+  (tested with valid, altered, shifted and special-case signatures). No new dependency.
+- Creating signatures is unchanged. There is no bit-identical faster way without a new dependency or hand-written curve code.
+
 ## v1.0.38 (2026-12-15)
 
 ### ⚖️ Licence correction (no code changes)

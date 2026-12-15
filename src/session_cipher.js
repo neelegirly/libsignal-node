@@ -62,6 +62,7 @@ class SessionCipher {
 
     async storeRecord(record) {
         record.removeOldSessions();
+        record.removeOldChains();
         await this.storage.storeSession(this.addr.toString(), record);
     }
 
@@ -158,6 +159,10 @@ class SessionCipher {
                 sliceStart = Date.now();
             }
             let plaintext; 
+            // A session that does not match has already taken a ratchet step with a
+            // foreign key when the MAC check fails. If another session then matches,
+            // the whole record is stored, so undo that step first.
+            const before = sessions.length > 1 ? session.snapshot() : undefined;
             try {
                 plaintext = await this.doDecryptWhisperMessage(data, session);
                 session.indexInfo.used = Date.now();
@@ -167,6 +172,9 @@ class SessionCipher {
                 };
             } catch(e) {
                 errs.push(e);
+                if (before) {
+                    session.restore(before);
+                }
             }
         }
         // ── ONIMAI Diagnose (additiv, hinter ENV-Flag, rate-limitiert) ──────────

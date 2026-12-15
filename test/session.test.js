@@ -136,27 +136,61 @@ test('erneuter Sitzungsaufbau: verspätete alte Nachricht vor der neuen, beide l
     assert.equal(await receive(bob, alice, await send(alice, bob, 'weiter')), 'weiter');
 });
 
-test('BEKANNTER UPSTREAM-FEHLER: verspätete alte Nachricht nach der neuen verändert die offene Sitzung', async () => {
-    // Festgehaltenes Ist-Verhalten (identisch mit libsignal-node/WhiskeySockets 6.0.0):
-    // decryptWithSessions() probiert die Nachricht zuerst mit der zuletzt benutzten (neuen)
-    // Sitzung. Der Fehlversuch macht dabei schon einen Ratchet-Schritt an genau diesem
-    // Sitzungsobjekt. Gelingt danach die alte Sitzung, wird der ganze Datensatz gespeichert,
-    // samt der verdorbenen neuen Sitzung. Bobs nächste Antwort kann Alice nicht entschlüsseln.
-    // Der Signal-Code bleibt hier bewusst unverändert; dieser Test hält nur das heutige
-    // Verhalten fest. Eine Behebung müsste jeden Versuch auf einer Kopie der Sitzung
-    // ausführen und nur die erfolgreiche übernehmen. Dann schlägt dieser Test fehl und ist
-    // auf das richtige Verhalten (Antwort lesbar) umzustellen.
+test('verspätete alte Nachricht nach der neuen lässt die offene Sitzung unverändert', async () => {
+    // Bis 1.0.38 (wie libsignal-node 6.0.0) machte der Fehlversuch mit der neuen Sitzung schon einen
+    // Ratchet-Schritt, und der wurde mit der passenden alten Sitzung gespeichert: Bobs nächste Antwort
+    // war für Alice nicht mehr lesbar.
     const { alice, bob, delayed, fresh } = await resetScenario();
     assert.equal(await receive(bob, alice, fresh), 'neue Sitzung');
 
     const addr = alice.address.toString();
-    const openBefore = (await bob.store.loadSession(addr)).getOpenSession().serialize().currentRatchet;
+    const openBefore = (await bob.store.loadSession(addr)).getOpenSession().serialize();
     assert.equal(await receive(bob, alice, delayed), 'unterwegs aus der alten Sitzung');
-    const openAfter = (await bob.store.loadSession(addr)).getOpenSession().serialize().currentRatchet;
-    assert.notDeepEqual(openAfter, openBefore, 'Fehlversuch hat die offene Sitzung verändert');
+    const openAfter = (await bob.store.loadSession(addr)).getOpenSession().serialize();
+    assert.deepEqual(openAfter, openBefore);
 
-    await assert.rejects(receive(alice, bob, await send(bob, alice, 'Antwort')),
-        { name: 'SessionError', message: 'No matching sessions found for message' });
+    assert.equal(await receive(alice, bob, await send(bob, alice, 'Antwort')), 'Antwort');
+    assert.equal(await receive(bob, alice, await send(alice, bob, 'weiter')), 'weiter');
+});
+
+test('Sitzungen wachsen nicht: verbrauchte Empfangsketten werden entfernt, späte Nachrichten bleiben lesbar', async () => {
+    const alice = createParty('alice');
+    const bob = createParty('bob');
+    await connect(alice, bob);
+    await receive(bob, alice, await send(alice, bob, 'start'));
+    const size = () => [alice, bob].map((p) => [...p.store.sessions.values()][0].length);
+    let late;
+    let after100;
+    for (let round = 0; round < 400; round++) {
+        if (round === 350) {
+            late = await send(bob, alice, 'kommt viel später');
+        }
+        const message = await send(bob, alice, `b${round}`);
+        assert.equal(await receive(alice, bob, message), `b${round}`);
+        await assert.rejects(receive(alice, bob, message), { name: 'SessionError' }, 'Wiederholung wird erkannt');
+        assert.equal(await receive(bob, alice, await send(alice, bob, `a${round}`)), `a${round}`);
+        if (round === 100) {
+            after100 = size();
+        }
+    }
+    size().forEach((bytes, i) => assert.ok(bytes < after100[i] + 400, `${after100[i]} -> ${bytes}`));
+    assert.ok(Math.max(...size()) < 6000, String(size()));
+    assert.equal(await receive(alice, bob, late), 'kommt viel später', 'Kette mit offenem Schlüssel bleibt');
+    assert.equal(await receive(alice, bob, await send(bob, alice, 'ok')), 'ok');
+});
+
+test('auch Ketten mit nie angekommenen Nachrichten haben eine Obergrenze', async () => {
+    const alice = createParty('alice');
+    const bob = createParty('bob');
+    await connect(alice, bob);
+    await receive(bob, alice, await send(alice, bob, 'start'));
+    for (let round = 0; round < 130; round++) {
+        await send(bob, alice, 'geht verloren');
+        await receive(alice, bob, await send(bob, alice, 'b'));
+        await receive(bob, alice, await send(alice, bob, 'a'));
+    }
+    const [entry] = Object.values((await alice.store.loadSession(bob.address.toString())).sessions);
+    assert.equal(Object.values(entry._chains).filter((c) => c.chainType === 2).length, 101);
 });
 
 test('gespeicherte Sitzung wiederherstellen (Neustart) und weiter ver-/entschlüsseln', async () => {
