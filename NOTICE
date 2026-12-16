@@ -10,13 +10,28 @@ Licensed under the GNU General Public License v3.0, see LICENSE.
 src/fast-sign.js (since 1.1.0) contains field arithmetic, point addition, packing and reduction modulo L
 rewritten after TweetNaCl-js (public domain; ported by Dmitry Chestnykh and Devi Mandiri) as contained in
 curve25519-js 0.0.4, which is used as a dependency:
-  curve25519-js — Copyright (c) 2019 Smart Guide Pty Ltd — MIT License
-  Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
-  documentation files (the "Software"), to deal in the Software without restriction, including without limitation
-  the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to
-  permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright
-  notice and this permission notice shall be included in all copies or substantial portions of the Software.
-  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
+  curve25519-js 0.0.4 — MIT License, full text as shipped in node_modules/curve25519-js/LICENSE:
+
+  Copyright (c) 2019 Smart Guide Pty Ltd
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+  EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+  MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+  IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+  DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+  OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE
+  OR OTHER DEALINGS IN THE SOFTWARE.
+
 The window table, digit recoding and caching in src/fast-sign.js are new code of this package (GPL-3.0).
 All versions up to 1.0.37, including those published as @neelegirl/libsignal and @neelify/libsignal,
 were incorrectly labelled MIT; this did not reflect the licence of the original work.

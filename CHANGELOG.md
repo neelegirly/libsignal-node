@@ -17,9 +17,15 @@ Stored sessions keep their format; 1.0.37–1.0.39 and 1.1.0 read each other's r
   curve25519-js is used as before. `NEELEGIRLY_LIBSIGNAL_FAST_SIGN=0` switches the fast way off. `curve.fastSignState()`
   says which way is active.
 - Tested: 600 random keys and messages identical to curve25519-js and valid on all check paths, 200 altered signatures
-  rejected, special keys, empty and 1 MiB messages, `Uint8Array` and sub-buffers, Node 20, 22, 24.
+  rejected, special keys, empty and 1 MiB messages, `Uint8Array` and sub-buffers, other typed arrays like 1.0.39, Node 20, 22, 24 (61 tests).
 - Origin: field arithmetic rewritten after TweetNaCl-js (public domain) as contained in curve25519-js 0.0.4 (MIT), see
   `NOTICE`. Not taken from whalibmob and not from libsignal 7 / baileys-core.
+- **Only byte views take the fast way** (review 2026-12-16): a message that is not a `Buffer`/`Uint8Array` (for example a
+  `Uint16Array` or a plain array) goes the old way and ends exactly as in 1.0.39 (curve25519-js throws
+  `unexpected type …, use Uint8Array`). The first candidate signed the raw bytes of such views instead. libsignal itself
+  only passes `Buffer`s, so stored sessions and messages were never affected.
+- `NOTICE` now carries the complete MIT text of curve25519-js 0.0.4, including the warranty and liability disclaimer.
+- `src/curve.js` keeps its CRLF line endings, so the diff against 1.0.39 shows only the 41 new lines.
 
 ## v1.0.39 (2026-12-15)
 

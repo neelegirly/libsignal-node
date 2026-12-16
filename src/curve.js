@@ -208,7 +208,10 @@ exports.calculateSignature = function(privKey, message) {
     if (!message) {
         throw new Error("Invalid message");
     }
-    if (fastSignUsable()) {
+    // Only byte views (Buffer, Uint8Array): the fast way reads the bytes, curve25519-js
+    // reads the elements, so a Uint16Array or a plain array would be signed differently.
+    // Everything else keeps the old way and its exact result.
+    if (message instanceof Uint8Array && fastSignUsable()) {
         try {
             return Buffer.from(fastSign.sign(privKey, message));
         } catch(e) {

@@ -89,3 +89,17 @@ test('schneller als curve25519-js (mindestens Faktor 4 auf dieser Maschine)', ()
     const alt = zeit(() => curveJs.sign(k, m), 12);
     assert.ok(alt / neu > 4, `alt ${(alt / 1e6).toFixed(2)} ms, neu ${(neu / 1e6).toFixed(2)} ms`);
 });
+
+test('Nachricht als Uint16Array, Uint32Array, Int16Array oder Array: alter Weg, Ergebnis oder Fehler genau wie 1.0.39 (curve25519-js)', () => {
+    const priv = crypto.createHash('sha256').update('typed-array-probe').digest();
+    const ausgang = (fn) => { try { return 'ok ' + Buffer.from(fn()).toString('hex'); } catch (e) { return `${e.constructor.name}: ${e.message}`; } };
+    for (const msg of [new Uint16Array([1, 2, 515, 65535]), new Uint32Array([7, 4294967295]), new Int16Array([-1, 300]), [1, 2, 3, 255], new Uint8ClampedArray([1, 2, 3])]) {
+        assert.equal(ausgang(() => curve.calculateSignature(priv, msg)), ausgang(() => curveJs.sign(priv, msg)), msg.constructor.name);
+    }
+    // Byte-Ansichten bleiben auf dem schnellen Weg und gleich
+    const bytes = crypto.randomBytes(200);
+    for (const msg of [bytes, new Uint8Array(bytes), bytes.subarray(10, 90)]) {
+        assert.ok(curve.calculateSignature(priv, msg).equals(altSign(priv, msg)));
+    }
+    assert.equal(curve.fastSignState(), 'on');
+});
