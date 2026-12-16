@@ -177,12 +177,50 @@ function isValidEd25519(pubKey, msg, sig) {
     }
 }
 
+// ── Fast signatures (1.1.0) ──────────────────────────────────────────────────
+// src/fast-sign.js creates the same bytes as curve25519-js, about ten times
+// faster (constant time, no new dependency). Before its first use it signs a
+// fixed check with both ways; if they ever differ, or the fast way throws,
+// curve25519-js is used as before. NEELEGIRLY_LIBSIGNAL_FAST_SIGN=0 switches
+// the fast way off.
+const fastSign = require('./fast-sign');
+let fastSignState = process.env.NEELEGIRLY_LIBSIGNAL_FAST_SIGN === '0' ? 'off' : 'unchecked';
+
+function fastSignUsable() {
+    if (fastSignState === 'unchecked') {
+        try {
+            const key = nodeCrypto.createHash('sha256').update('neelegirly-libsignal-fast-sign-check').digest();
+            const msg = Buffer.from('fast-sign self check 1.1.0');
+            const same = Buffer.from(fastSign.sign(key, msg)).equals(Buffer.from(curveJs.sign(key, msg)));
+            fastSignState = same ? 'on' : 'off';
+            if (!same) {
+                console.error('WARNING: @neelegirly/libsignal fast signatures differ from curve25519-js, using curve25519-js');
+            }
+        } catch(e) {
+            fastSignState = 'off';
+        }
+    }
+    return fastSignState === 'on';
+}
+
 exports.calculateSignature = function(privKey, message) {
     validatePrivKey(privKey);
     if (!message) {
         throw new Error("Invalid message");
     }
+    if (fastSignUsable()) {
+        try {
+            return Buffer.from(fastSign.sign(privKey, message));
+        } catch(e) {
+            // same input, old way: errors and results stay as before
+        }
+    }
     return Buffer.from(curveJs.sign(privKey, message));
+};
+
+/** 'on', 'off' or 'unchecked' (before the first signature); for tests and diagnosis */
+exports.fastSignState = function() {
+    return fastSignState;
 };
 
 exports.verifySignature = function(pubKey, msg, sig, isInit) {

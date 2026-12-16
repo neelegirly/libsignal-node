@@ -17,6 +17,9 @@ export function calculateSignature(
   message: Uint8Array
 ): Uint8Array;
 
+/** Which signing way is active: 'on' (fast, since 1.1.0), 'off' (curve25519-js) or 'unchecked' (before the first signature) */
+export function fastSignState(): 'on' | 'off' | 'unchecked';
+
 export function verifySignature(
   publicKey: Uint8Array,
   message: Uint8Array,

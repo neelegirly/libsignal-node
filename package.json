@@ -1,6 +1,6 @@
 {
   "name": "@neelegirly/libsignal",
-  "version": "1.0.39",
+  "version": "1.1.0",
   "description": "Signal protocol crypto dependency for @neelegirly/baileys on Node.js",
   "repository": {
     "type": "git",
@@ -22,7 +22,7 @@
   "license": "GPL-3.0",
   "scripts": {
     "build": "pbjs -t static-module -w commonjs -o ./src/WhisperTextProtocol.js ./protos/WhisperTextProtocol.proto",
-    "test": "node --check index.js && node --check src/curve.js && node --check src/session_builder.js && node --check src/session_cipher.js && node -e \"const s=require('./'); if(typeof s.ProtocolAddress !== 'function' || typeof s.curve.getPublicFromPrivateKey !== 'function') process.exit(1)\" && node --test test/*.test.js"
+    "test": "node --check index.js && node --check src/curve.js && node --check src/fast-sign.js && node --check src/session_builder.js && node --check src/session_cipher.js && node -e \"const s=require('./'); if(typeof s.ProtocolAddress !== 'function' || typeof s.curve.getPublicFromPrivateKey !== 'function') process.exit(1)\" && node --test test/*.test.js"
   },
   "dependencies": {
     "curve25519-js": "^0.0.4",

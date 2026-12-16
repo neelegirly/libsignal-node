@@ -84,6 +84,7 @@ deine App               (PM2 startet nur die App — Sessions verwaltet wa-api)
 
 ## 📝 Release Notes
 
+- **`1.1.0`** (Kandidat) — ⚡ Signaturen etwa zehnmal schneller (rund 1,2 statt 14 ms), Byte für Byte wie bisher, konstante Laufzeit, Abschalter `NEELEGIRLY_LIBSIGNAL_FAST_SIGN=0`. Format unverändert.
 - **`1.0.39`** — 🐛 Späte Nachrichten beschädigen die offene Sitzung nicht mehr, Sitzungen wachsen nicht mehr unbegrenzt, Signaturprüfung etwa 100-mal schneller. Format unverändert.
 - **`1.0.38`** — ⚖️ Lizenzangabe berichtigt: GPL-3.0 wie das Original (vorher fälschlich MIT). Kein Code geändert.
 - **`1.0.37`** — 🛡️ Sicherheit: MAC-Länge geprüft und Vergleich in konstanter Zeit, Sitzungen zeigen beim Loggen keine Schlüssel (Upstream libsignal 6.0.1).

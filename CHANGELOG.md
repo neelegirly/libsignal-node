@@ -1,5 +1,26 @@
 # Changelog
 
+## v1.1.0 (2026-12-16, Kandidat, nicht veröffentlicht)
+
+Stored sessions keep their format; 1.0.37–1.0.39 and 1.1.0 read each other's records. No new dependency.
+
+### ⚡ Faster
+
+- **Signatures about ten times faster, byte for byte the same.** `calculateSignature` used curve25519-js with a generic
+  256-step ladder twice per signature (about 14 ms). The new `src/fast-sign.js` uses a precomputed table for the base point
+  (64 windows × 8 multiples, built once, about 260 KiB), remembers the public Edwards key of a private key (cache key is an
+  HMAC with a per-process secret, only public values are kept) and Node's SHA-512: about 1.2 ms. Every group message and
+  every signed prekey is signed this way.
+- **Constant time** as in TweetNaCl: no branches and no table indices that depend on secret data; table entries are chosen
+  by scanning all eight with masks.
+- **Safety net:** before the first signature both ways sign a fixed check; if they ever differ or the fast way throws,
+  curve25519-js is used as before. `NEELEGIRLY_LIBSIGNAL_FAST_SIGN=0` switches the fast way off. `curve.fastSignState()`
+  says which way is active.
+- Tested: 600 random keys and messages identical to curve25519-js and valid on all check paths, 200 altered signatures
+  rejected, special keys, empty and 1 MiB messages, `Uint8Array` and sub-buffers, Node 20, 22, 24.
+- Origin: field arithmetic rewritten after TweetNaCl-js (public domain) as contained in curve25519-js 0.0.4 (MIT), see
+  `NOTICE`. Not taken from whalibmob and not from libsignal 7 / baileys-core.
+
 ## v1.0.39 (2026-12-15)
 
 Stored sessions keep their format: records written by 1.0.37/1.0.38 continue to work, and 1.0.37/1.0.38 can read what
